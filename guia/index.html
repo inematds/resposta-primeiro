@@ -1,21 +1,745 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>resposta-primeiro: abra o texto com a conclusão</title>
-<style>:root{--y:#FACC15;--k:#0c0c10}body{margin:0;font:18px/1.6 Inter,system-ui,sans-serif;color:var(--k);background:#fff}
-header{background:var(--k);color:#fff;padding:64px 24px}main,.w{max-width:960px;margin:auto;padding:0 24px}
-h1{font:800 clamp(30px,5vw,52px)/1.1 Sora,Montserrat,sans-serif;margin:0 0 16px}h1 span{color:var(--y)}h2{font:800 28px Sora,Montserrat,sans-serif;margin-top:48px}
-.c{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}.c div{border:1px solid #ddd;border-radius:14px;padding:18px}.c h3{margin:0 0 8px;font-size:18px}
-pre{background:#f4f4f5;border-radius:12px;padding:16px;overflow:auto;white-space:pre-wrap}a{color:#854d0e}footer{padding:40px 24px;text-align:center;color:#555}</style></head><body>
-<header><div class="w"><h1>Quem para no primeiro parágrafo <span>já sabe o que fazer?</span></h1>
-<p>Reescreva o seu texto com a conclusão na primeira frase e o raciocínio depois. Pedido pronto para a sua IA e um conferidor local. Grátis no inema.club, direto na internet.</p></div></header>
+<!DOCTYPE html>
+<!--
+  Guia (PT) do kit "Resposta primeiro". Versões: en/ e es/. Modelo vigente: inematds/confere-link (padrão v2, D31).
+  Fatos: confere.py e tests/ do kit; Nielsen Norman Group (F-pattern, 2006); Barbara Minto (Princípio da Pirâmide).
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resposta primeiro — A conclusão na primeira frase do seu texto</title>
+<meta name="description" content="Kit grátis do INEMA. Quem lê na internet olha mais o começo. O pedido pronto faz a sua IA reescrever o texto com a conclusão na primeira frase, e o conferidor local checa se ela ficou lá.">
+<meta property="og:title" content="Resposta primeiro — abra o texto pela resposta">
+<meta property="og:description" content="A conclusão na primeira frase do seu texto. Kit grátis no inema.club, direto na internet.">
+<meta property="og:image" content="https://inematds.github.io/resposta-primeiro/guia/assets/banner.jpg">
+<link rel="alternate" hreflang="pt-BR" href="https://inematds.github.io/resposta-primeiro/guia/">
+<link rel="alternate" hreflang="en" href="https://inematds.github.io/resposta-primeiro/guia/en/">
+<link rel="alternate" hreflang="es" href="https://inematds.github.io/resposta-primeiro/guia/es/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0c10; --bg2:#14141b; --card:#16161e; --line:#272730; --dash:#4b4b5a;
+    --txt:#e9e9ee; --mut:#9a9aa6;
+    --fill:#FACC15; --tinta:#1a1206; --amb-t:#FACC15; --amb:#FACC15;
+    --link:#FACC15; --foco:#FACC15; --dica:#16161e; --dica-b:#FACC15;
+    --sky:#38bdf8; --pro:#cbd5e1; --azul:#3B9EFF;
+    --bad:#F0918A; --badbg:#2a1214; --ok:#7CE0C6;
+    color-scheme:dark;
+  }
+  body.light{
+    --bg:#f6f7f9; --bg2:#eceef2; --card:#ffffff; --line:#e1e3ea; --dash:#b4b7c4;
+    --txt:#1a1a22; --mut:#5b5b68;
+    --amb-t:#1a1a22; --amb:#a16207; --link:#854d0e; --foco:#1a1a22;
+    --dica:#FEF9C3; --dica-b:#EAB308;
+    --sky:#0369a1; --pro:#b45309; --azul:#0b63c4;
+    --bad:#A83426; --badbg:#fdecea; --ok:#0E6B55;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+  body{margin:0;background:var(--bg);color:var(--txt);font:400 17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;line-height:1.12;letter-spacing:-.02em}
+  p{margin:0}
+  a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  body.light a{text-decoration-color:#FACC15;text-decoration-thickness:3px}
+  :focus-visible{outline:2px solid var(--foco);outline-offset:3px;border-radius:4px}
+  svg{flex:none}
+  code,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .col{max-width:760px}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* barra do topo */
+  .topo{border-bottom:1px solid var(--line)}
+  .topo .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+  .topo a{text-decoration:none;font:600 .875rem Sora,sans-serif}
+  .marca{display:inline-flex;align-items:center;gap:7px}
+  .marca .logo{color:var(--amb-t)}
+  .marca .inema{color:var(--sky)} .marca .pro{color:var(--pro)} .marca .sep{color:var(--mut);opacity:.6}
+  .menu{display:flex;gap:4px 18px;flex-wrap:wrap}
+  .menu a{color:var(--mut)} .menu a:hover{color:var(--txt)}
+  .lang{display:inline-flex;gap:2px}
+  .lang a{color:var(--mut);padding:.35em .55em;border-radius:6px}
+  .lang a.on{color:var(--txt);background:var(--bg2)}
+
+  /* TOPO */
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"top f2" "bot f1";column-gap:44px;row-gap:26px;align-items:start;padding-top:40px;padding-bottom:56px}
+  .h-top{grid-area:top}.h-bot{grid-area:bot;align-self:start}
+  .marcao{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-bottom:16px}
+  .marcao .nm{font:800 clamp(2rem,4.4vw,2.9rem)/1 Sora,sans-serif;letter-spacing:-.01em;text-transform:uppercase;color:var(--azul)}
+  .marcao .esp{font:800 clamp(.95rem,1.7vw,1.15rem)/1.25 Sora,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--amb-t)}
+  body.light .marcao .esp{background:linear-gradient(transparent 55%,#FACC15 55%);padding:0 .2em}
+  .manchete{display:block;font-size:clamp(1.7rem,3.6vw,2.5rem);font-weight:800;line-height:1.08;letter-spacing:-.03em}
+  .manchete .l{display:block;text-wrap:balance}
+  .manchete em{font-style:normal;color:var(--amb-t)}
+  body.light .manchete em{background:linear-gradient(transparent 62%,#FACC15 62%)}
+  .lead{font-size:clamp(1.05rem,1.45vw,1.18rem);line-height:1.55;margin-top:18px;max-width:34em}
+  .cta{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:50px;padding:.7em 1.3em;border-radius:10px;border:1px solid var(--fill);background:var(--fill);color:var(--tinta);font:800 1rem Sora,sans-serif;text-decoration:none;cursor:pointer}
+  body.light a.btn{text-decoration:none}
+  .btn svg{width:18px;height:18px}
+  .btn.ghost{background:transparent;color:var(--txt);border-color:var(--line);font-weight:600}
+  .btn:hover{filter:brightness(1.07)} .btn.ghost:hover{border-color:var(--mut);filter:none}
+  .fatos{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px;font-size:.97rem}
+  .fatos li{display:flex;gap:10px;align-items:flex-start}
+  .fatos svg{width:18px;height:18px;margin-top:.22em}
+  .hero .f1,.hero .f2{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35);align-self:start}
+  .hero .f2{grid-area:f2}.hero .f1{grid-area:f1}
+  .hero .f1 img,.hero .f2 img{display:block;width:100%;height:auto}
+  .hero .f1 img{aspect-ratio:16/9;object-fit:cover}
+
+  /* seções */
+  section{padding:68px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(1.6rem,3.5vw,2.3rem);font-weight:800;text-wrap:balance}
+  .sub{color:var(--mut);margin-top:12px;max-width:40em}
+  .kicker{font:800 clamp(1.35rem,2.6vw,1.75rem)/1.1 Sora,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--amb-t);margin-bottom:14px;padding-bottom:12px;border-bottom:3px solid var(--fill);display:inline-block}
+  .frase{font-size:clamp(1.1rem,1.6vw,1.25rem);line-height:1.6}
+  .tres-j{margin:16px 0;padding-left:1.2em;display:grid;gap:8px;font-size:1.05rem}
+  .tres-j b{color:var(--amb-t)}
+  .mut{color:var(--mut);font-size:.97rem}
+  .analogia{margin-top:22px;background:var(--dica);border:1px solid var(--line);border-left:4px solid var(--dica-b);border-radius:10px;padding:14px 18px;max-width:52em}
+  .analogia b{font-family:Sora,sans-serif;font-weight:600}
+  .largo{margin:28px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+  .largo img{display:block;width:100%;height:auto}
+  .largo.topo-sec{margin:0}
+  .risco{border:0;border-top:1px solid var(--line);margin:44px 0 40px}
+
+  /* o que é: as duas letras */
+  .gemeas{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px;max-width:640px}
+  .gemea{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+  .gemea.f{border-color:var(--bad);background:var(--badbg)}
+  .gemea .letra{font:700 4.2rem/1.1 "JetBrains Mono",monospace}
+  .gemea .cod{font:700 1rem "JetBrains Mono",monospace;margin-top:6px}
+  .gemea .rot{font:600 .78rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-top:6px}
+  .gemea.f .rot{color:var(--bad)}
+  .exemplo{display:inline-block;font:700 .72rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:var(--fill);color:var(--tinta);border-radius:999px;padding:.25em .7em;margin-left:.4em;vertical-align:middle}
+
+  /* públicos */
+  .publicos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+  .pub{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .quem-img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block}
+  .pub h3{font-size:1.15rem;font-weight:800;margin:16px 18px 8px}
+  .pub p{margin:0 18px;color:var(--mut);font-size:.97rem}
+  .pub .usa{margin:auto 18px 18px;padding-top:12px;color:var(--txt);font-size:.9rem}
+  .pub .usa b{color:var(--amb-t)}
+
+  /* passos */
+  .passos{margin-top:34px;display:grid;gap:16px;max-width:860px}
+  .passo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+  .passo header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .n{flex:none;width:46px;height:46px;border-radius:12px;background:var(--fill);color:var(--tinta);font:800 1.4rem/46px Sora,sans-serif;text-align:center}
+  .passo h3{font-size:clamp(1.2rem,2.2vw,1.45rem);font-weight:800}
+  .quem{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}
+  .tag{display:inline-block;justify-self:start;margin-top:.15em;font:600 .75rem/1 Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:.5em .65em;border-radius:6px;border:1px solid var(--dash);color:var(--txt);white-space:nowrap}
+  .tag.prog{background:var(--fill);border-color:var(--fill);color:var(--tinta)}
+  .tag.ia{background:var(--txt);border-color:var(--txt);color:var(--bg)}
+  .porque{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:.97rem}
+  .porque span{font:600 .75rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--txt);margin-right:.6em}
+
+  /* as 3 respostas: faixa com animação à esquerda */
+  .jeitos-l{display:grid;gap:40px;margin-top:32px}
+  .jeito-l{display:grid;grid-template-columns:400px minmax(0,1fr);gap:32px;align-items:start;padding-bottom:40px;border-bottom:1px solid var(--line)}
+  .jl-txt{display:flex;flex-direction:column;gap:12px}
+  .jl-txt .num{font:600 .8rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .jl-txt h3{font-size:1.5rem;font-weight:800}
+  .jl-txt .bom{font-weight:600}
+  .jl-txt .analogia{margin-top:4px}
+  .chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .chips li{font:600 .78rem Inter,sans-serif;padding:.35em .6em;border-radius:6px;border:1px solid var(--dash)}
+  .scan{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px 14px 16px}
+  .scan .ctl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;font:600 .78rem Sora,sans-serif;color:var(--mut)}
+  .scan .ctl button{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:.25em .7em;font:600 .78rem Sora,sans-serif;cursor:pointer}
+  .scan .lbl{font:600 .72rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:10px 0 6px}
+  .letras{display:flex;flex-wrap:wrap;gap:3px}
+  .lt{position:relative;display:flex;flex-direction:column;align-items:center;min-width:26px}
+  .lt .c{display:block;width:100%;text-align:center;font:700 1.35rem/1.6 "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:6px;background:var(--card);transition:background .25s,border-color .25s,color .25s}
+  .lt .r{font:600 .62rem/1.2 Sora,sans-serif;color:var(--bad);margin-top:4px;min-height:1.6em;text-align:center;opacity:0;transition:opacity .25s;white-space:nowrap}
+  .lt.cur .c{border-color:var(--amb)}
+  .lt.ok .c{color:var(--txt)}
+  .lt.imp .c{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .lt.imp .r{opacity:1}
+  .lt.esp .c{border-color:var(--amb);border-style:dashed}
+  .lt.esp .r{opacity:1;color:var(--mut)}
+  .verdade{font:700 1.05rem "JetBrains Mono",monospace;min-height:1.6em;overflow-wrap:anywhere;opacity:0;transition:opacity .3s}
+  .veredito{margin-top:12px;border-radius:10px;padding:10px 12px;font:700 .95rem Sora,sans-serif;opacity:0;transition:opacity .3s;border:1px solid var(--line)}
+  .veredito.s{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .veredito.a{border-color:var(--amb);border-style:dashed}
+  .veredito.k{border-color:var(--ok);color:var(--ok)}
+  .scan.fim .verdade,.scan.fim .veredito{opacity:1}
+  .tabela-wrap{overflow-x:auto;margin-top:48px;border:1px solid var(--line);border-radius:14px}
+  .tabela{border-collapse:collapse;width:100%;min-width:620px;font-size:.95rem}
+  .tabela th,.tabela td{padding:12px 14px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+  .tabela thead th{border-top:none;font:800 .95rem Sora,sans-serif;background:var(--bg2)}
+  .tabela tbody th{font-weight:600;white-space:nowrap}
+
+  /* questões */
+  .questao{margin-top:36px;padding-top:28px;border-top:1px dashed var(--line)}
+  .questao:first-of-type{border-top:none;padding-top:0}
+  .q-tit{display:flex;align-items:center;gap:14px;font-size:clamp(1.3rem,2.6vw,1.7rem);font-weight:800}
+  .q-tit span{flex:none;width:42px;height:42px;border-radius:12px;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.2rem}
+  .duas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+  .bloco{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;min-width:0}
+  .bloco h3{font-size:1.15rem;font-weight:800;margin-bottom:8px}
+  .bloco p + p{margin-top:12px}
+  .medido{border-left:3px solid var(--fill);padding-left:12px;font-weight:500}
+  .msgs{display:grid;gap:10px;margin-top:6px}
+  .msg{background:#1f2c33;color:#e9edef;border-radius:14px 14px 14px 4px;padding:12px 14px;font-size:.97rem;max-width:30em}
+  .msg u{color:#53bdeb;text-decoration:underline}
+  .lista{list-style:none;margin:0;padding:0}
+  .lista li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+  .lista li:first-child{border-top:none}
+  .lista svg{width:18px;height:18px;margin-top:.28em;color:var(--mut)}
+  .lista.sim svg{color:var(--txt)}
+  .lista strong{font-weight:600;display:block}
+  .lista span{color:var(--mut);font-size:.97rem}
+
+  /* começar */
+  .tres{list-style:none;counter-reset:c;margin:28px 0 0;padding:0;display:grid;gap:12px}
+  .tres li{counter-increment:c;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;align-items:start}
+  .tres li::before{content:counter(c);width:34px;height:34px;border-radius:10px;border:1px solid var(--dash);font:800 1rem/32px Sora,sans-serif;text-align:center}
+  .tres p{padding-top:.2em}
+  .pedido{margin-top:26px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+  .pedido-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line)}
+  .pedido-barra p{font-size:.95rem;color:var(--mut)}
+  .pedido-barra .btn{min-height:44px;padding:.5em 1.05em}
+  .pedido pre{margin:0;padding:18px;font:400 .9rem/1.65 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--txt)}
+  .cartoes3{display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px}
+  .cartoes3 h3{font-size:1.05rem;margin-bottom:6px}
+
+  /* vídeos */
+  .video16{margin-top:26px;position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000;max-width:860px}
+  .video16 iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .videos{display:grid;grid-template-columns:repeat(2,minmax(0,260px));gap:16px;margin-top:26px}
+  .short{margin:0}
+  .short a{position:relative;display:block;aspect-ratio:9/16;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg2)}
+  .short img{width:100%;height:100%;object-fit:cover;display:block}
+  .short .play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.4rem}
+  .short figcaption{margin-top:10px;font:600 .95rem Sora,sans-serif}
+
+  /* medido */
+  .numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+  .numero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px}
+  .numero b{font:800 2.1rem/1 Sora,sans-serif;color:var(--amb-t)}
+  .numero span{color:var(--mut);font-size:.93rem}
+
+  /* perguntas */
+  .faq{margin-top:26px;border-top:1px solid var(--line)}
+  .faq details{border-bottom:1px solid var(--line)}
+  .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 2px;font:600 1.05rem/1.35 Sora,sans-serif}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";flex:none;font:400 1.5rem/1 Inter,sans-serif;color:var(--mut)}
+  .faq details[open] summary::after{content:"\2212"}
+  .faq details p{padding:0 2px 18px;color:var(--mut);max-width:42em}
+
+  .fecho{text-align:center}
+  .fecho h2{max-width:20em;margin:0 auto}
+  .fecho p{margin:16px auto 0;max-width:30em;font-size:1.1rem}
+  .fecho .cta{justify-content:center;margin-top:22px}
+  .tresv{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin-top:20px;font-size:.95rem}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mut);font-size:.9rem}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
+  footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+  footer a{color:var(--mut)}
+  footer a.inema{color:var(--sky)}
+  .tema{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:10px;min-height:40px;padding:.4em .9em;font:600 .875rem Sora,sans-serif;cursor:pointer}
+
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;grid-template-areas:"top" "f2" "bot" "f1";gap:28px;padding-top:34px;padding-bottom:48px}
+    .publicos{grid-template-columns:1fr}
+    .jeito-l{grid-template-columns:1fr}
+    .duas{grid-template-columns:1fr}
+    .numeros{grid-template-columns:1fr 1fr}
+    .menu{display:none}
+    section{padding:52px 0}
+  }
+  @media (max-width:480px){
+    .wrap{padding:0 16px}
+    .manchete{font-size:clamp(1.6rem,6.4vw,2.2rem)}
+    .cta .btn{flex:1 1 auto}
+    .passo,.bloco{padding:18px}
+    .quem{grid-template-columns:1fr;gap:7px}
+    .n{width:40px;height:40px;line-height:40px;font-size:1.2rem}
+    .videos{grid-template-columns:1fr 1fr;gap:12px}
+    .numeros{grid-template-columns:1fr}
+    .pedido-barra .btn{width:100%}
+    .gemea .letra{font-size:3.2rem}
+    .lt{min-width:22px}
+    .lt .c{font-size:1.1rem}
+  }
+  @media (max-width:640px){
+    .tabela-wrap{position:relative;background:linear-gradient(to left,rgba(250,204,21,.18),transparent 28px) right/28px 100% no-repeat}
+    .tabela-wrap::before{content:"\2194";position:sticky;left:0;display:block;text-align:right;padding:6px 10px 0;color:var(--amb-t);font:700 1rem Sora,sans-serif}
+  }
+  /* Conferidor animado (resposta-primeiro) */
+  .doc .pg{font-size:.98rem;line-height:1.6;opacity:0;transition:opacity .4s}
+  .doc .pg.on,.doc .tit.on{opacity:1}
+  .doc .tit{font:800 1.05rem Sora,sans-serif;margin:6px 0;opacity:0;transition:opacity .4s}
+  .doc mark.m{background:transparent;color:inherit;border-radius:4px;padding:0 .15em;transition:background .3s,color .3s}
+  .doc mark.m.on{background:var(--badbg);color:var(--bad);outline:1px solid var(--bad)}
+  .doc mark.m.ok.on{background:transparent;color:var(--ok);outline:1px solid var(--ok)}
+  .doc .contador{font:700 .95rem "JetBrains Mono",monospace;color:var(--mut);margin-top:10px}
+  .doc .contador b{color:var(--txt)}
+  .doc .contador.passou b{color:var(--bad)}
+  .doc .veredito.on{opacity:1}
+</style>
+</head>
+<body>
+
+<div class="topo"><div class="wrap">
+  <span class="marca">
+    <a class="logo" href="#top">🎯 Resposta primeiro</a>
+    <span class="sep" aria-hidden="true">|</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <span class="sep" aria-hidden="true">-</span>
+    <a class="pro" href="https://inema.pro" target="_blank" rel="noopener">PRO</a>
+  </span>
+  <nav class="menu" aria-label="Seções">
+    <a href="#checagens">4 checagens</a><a href="#importantes">Questões</a><a href="#comecar">Na prática</a><a href="#prova">Medido</a>
+  </nav>
+  <span class="lang" aria-label="Idioma">
+    <a class="on" href="./" aria-current="true">PT</a>
+    <a href="en/">EN</a>
+    <a href="es/">ES</a>
+  </span>
+</div></div>
+
+<!-- ========== TOPO ========== -->
+<header class="hero" id="top"><div class="wrap">
+  <div class="h-top">
+    <h1>
+      <span class="marcao"><span class="nm">Resposta primeiro</span> <span class="esp">A conclusão na primeira frase do seu texto</span></span><span class="vh">: </span>
+      <span class="manchete"><span class="l">Seu leitor lê o começo.</span> <span class="l">A IA responde primeiro.</span> <span class="l"><em>Comece pela resposta.</em></span></span>
+    </h1>
+    <p class="lead">Na escola a gente aprendeu introdução, desenvolvimento e conclusão. Só que quem lê na internet olha mais o começo, e a conclusão guardada para o fim não chega a quem parou antes. Este kit grátis faz a sua IA reescrever o texto com a resposta na primeira frase, e confere se ela ficou lá.</p>
+  </div>
+  <figure class="f2"><img src="assets/banner.jpg" alt="Resposta primeiro: a conclusão na primeira frase do seu texto" width="1400" height="788"></figure>
+  <div class="h-bot">
+    <div class="cta">
+      <a class="btn" href="#comecar" data-copia="pedidoTxt"><span>Copiar o pedido e começar</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></a>
+      <a class="btn ghost" href="#checagens">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>As 4 checagens</a>
+    </div>
+    <ul class="fatos">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Kit grátis e aberto. Sem saber programar: você cola um pedido no chat da sua IA.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Serve para e-mail, relatório, post, slide e página.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>No exemplo do kit, o texto da escola dá 3 avisos; o reescrito, nenhum.</span></li>
+    </ul>
+  </div>
+  <figure class="f1"><img src="assets/hero.jpg" alt="Folha de texto sobre a mesa com a primeira linha iluminada" width="1100" height="733"></figure>
+</div></header>
+
 <main>
-<h2>O mesmo texto, duas ordens</h2>
-<div class="c"><div><h3>Antes: aquecimento primeiro</h3><p>"Neste texto vamos falar sobre planos de internet. Hoje em dia, a internet é essencial…" A resposta só aparece no último parágrafo.</p></div>
-<div><h3>Depois: resposta primeiro</h3><p>"Para uma casa de 3 pessoas, contrate fibra de 300 Mbps: costuma bastar para trabalho, estudo e vídeo ao mesmo tempo." O resto explica o porquê.</p></div></div>
-<h2>Como usar</h2>
-<p>Cole este pedido no Claude Code ou no Codex:</p>
-<pre>Analise o projeto https://github.com/inematds/resposta-primeiro e reescreva o meu texto com a resposta primeiro, depois rode o conferidor.</pre>
-<h2>As 4 checagens do conferidor</h2>
-<ul><li>Primeiro parágrafo com até 60 palavras.</li><li>Abertura sem aquecimento ("neste texto", "vamos falar").</li><li>Número ou decisão nas 2 primeiras frases.</li><li>Sem seção "Conclusão" no fim.</li></ul>
-<h2>Cuidado</h2>
-<p>O conferidor olha a forma do começo, não a verdade do conteúdo. Número e fato continuam precisando de fonte.</p>
-</main><footer>INEMA.CLUB · <a href="https://github.com/inematds/resposta-primeiro">código no GitHub</a></footer></body></html>
+
+<!-- ========== EM UMA FRASE ========== -->
+<section id="resumo"><div class="wrap"><div class="col">
+  <p class="kicker">Em uma frase</p>
+  <p class="frase"><strong>Você quer que quem leia só o começo do seu texto já saiba o que fazer.</strong> Este kit gratuito traz três coisas:</p>
+  <ul class="tres-j">
+    <li><b>o pedido pronto</b>: você cola na sua IA, junto com o seu texto, e ela reescreve com a conclusão primeiro;</li>
+    <li><b>o conferidor</b>: um programa pequeno que olha o começo do texto novo e faz 4 checagens;</li>
+    <li><b>o exemplo</b>: o mesmo texto na ordem da escola e na ordem resposta primeiro.</li>
+  </ul>
+  <p class="mut">O pedido funciona em qualquer chat de IA. O conferidor roda no seu computador, sem internet e sem serviço pago.</p>
+
+  <h2 style="margin-top:44px">O que é escrever com a resposta primeiro</h2>
+  <p class="sub">É abrir com a conclusão: o que o leitor deve fazer ou saber, com o número ou a decisão. O raciocínio vem depois, para quem quiser conferir. Quem concorda para ali; quem duvida continua lendo.</p>
+  <div class="duas" aria-label="Exemplo: o mesmo texto nas duas ordens">
+    <div class="bloco">
+      <h3>Na ordem da escola</h3>
+      <p class="mut">Introdução: "Neste texto vamos falar sobre planos de internet…" Desenvolvimento. Só no último parágrafo: "uma fibra de 300 Mbps costuma bastar".</p>
+    </div>
+    <div class="bloco">
+      <h3>Com a resposta primeiro</h3>
+      <p class="mut">Primeira frase: "Para uma casa de 3 pessoas, contrate fibra de 300 Mbps." Depois: por quê, e o que muda se a sua casa for diferente.</p>
+    </div>
+  </div>
+  <p class="analogia"><b>Como no dia a dia:</b> o GPS diz "vire à direita em 200 metros" antes de explicar o trânsito. Se ele contasse a história da rua primeiro, você passaria da entrada.</p>
+</div></div></section>
+
+<!-- ========== PARA QUEM ========== -->
+<section id="quem"><div class="wrap">
+  <p class="kicker">Para quem</p>
+  <h2>É para você se…</h2>
+  <div class="publicos">
+    <article class="pub"><img class="quem-img" src="assets/quem-internet.jpg" alt="Mulher no notebook escrevendo um post, com a primeira linha da tela destacada" loading="lazy" width="760" height="507">
+      <h3>Você escreve para a internet</h3>
+      <p>Post, artigo, página do seu serviço. Você quer que quem bate o olho, e quem pergunta à IA sobre o assunto, ache a resposta logo no começo.</p>
+      <p class="usa">Usa: <b>o pedido pronto</b> e <b>o conferidor</b></p></article>
+    <article class="pub"><img class="quem-img" src="assets/quem-trabalho.jpg" alt="Homem no escritório escrevendo um e-mail; ao fundo um colega lê só o começo no celular" loading="lazy" width="760" height="507">
+      <h3>Você escreve e-mail e relatório no trabalho</h3>
+      <p>A chefia lê duas linhas no celular entre uma reunião e outra. Você quer que a decisão que você precisa esteja nessas duas linhas.</p>
+      <p class="usa">Usa: <b>o pedido pronto</b></p></article>
+    <article class="pub"><img class="quem-img" src="assets/quem-apresentacao.jpg" alt="Jovem numa sala de reunião apontando para o primeiro slide da apresentação" loading="lazy" width="760" height="507">
+      <h3>Você monta apresentação</h3>
+      <p>O primeiro slide é a conclusão; os outros mostram como você chegou nela. Se a sala concorda, você ganha a reunião em um slide.</p>
+      <p class="usa">Usa: <b>o pedido pronto</b> e <b>o exemplo</b></p></article>
+  </div>
+</div></section>
+
+<!-- ========== COMO FUNCIONA ========== -->
+<section id="passos"><div class="wrap">
+  <figure class="largo topo-sec"><img src="assets/banner-grade.jpg" alt="A conclusão escondida no fim, a ideia da resposta primeiro, o pedido pronto, as 4 checagens, o antes e depois e como começar" loading="lazy" width="1400" height="788"></figure>
+  <hr class="risco">
+  <p class="kicker">Como funciona</p>
+  <h2>Do seu texto ao texto com a resposta primeiro, em 3 passos</h2>
+  <p class="sub">Você faz o passo 1 e lê o resultado. A IA e o conferidor fazem o meio.</p>
+  <div class="passos">
+    <article class="passo">
+      <header><span class="n">1</span><h3>Você cola o pedido e o seu texto</h3></header>
+      <div class="quem"><span class="tag">Você</span><p>Copia o pedido pronto e cola na sua IA, com o texto que quer melhorar logo embaixo.</p></div>
+      <p class="porque"><span>Por quê</span>O pedido diz à IA as regras: conclusão na primeira frase, nada de aquecimento, nenhum dado inventado.</p>
+    </article>
+    <article class="passo">
+      <header><span class="n">2</span><h3>A IA reescreve com a conclusão primeiro</h3></header>
+      <div class="quem"><span class="tag ia">A IA</span><p>Abre com o que o leitor deve fazer ou saber, explica o raciocínio em blocos curtos e diz no fim o que mudou. Se faltar informação para concluir, ela diz isso na primeira frase.</p></div>
+      <p class="porque"><span>Por quê</span>Você vê o que mudou e confere se nada foi inventado.</p>
+    </article>
+    <article class="passo">
+      <header><span class="n">3</span><h3>O conferidor olha o começo</h3></header>
+      <div class="quem"><span class="tag prog">O programa</span><p>Faz as 4 checagens no começo do texto novo e responde OK ou AVISO em cada uma.</p></div>
+      <div class="quem"><span class="tag">Você</span><p>Lê só o primeiro parágrafo e pergunta: quem parar aqui já sabe o que fazer?</p></div>
+      <p class="porque"><span>Por quê</span>A IA às vezes volta para a ordem da escola. O conferidor pega isso sem você reler tudo.</p>
+    </article>
+  </div>
+</div></section>
+
+<!-- ========== AS 4 CHECAGENS ========== -->
+<section id="checagens"><div class="wrap">
+  <p class="kicker">As 4 checagens</p>
+  <h2>O que o conferidor olha no começo do seu texto</h2>
+  <p class="sub">Cada animação abaixo é o conferidor lendo um texto de exemplo, com a resposta que ele dá de verdade.</p>
+  <div class="jeitos-l">
+
+    <article class="jeito-l">
+      <div class="scan doc" data-cena data-total="5200">
+        <div class="ctl"><span class="exemplo" style="margin-left:0">exemplo</span><button type="button" data-btn>Pausar</button></div>
+        <p class="lbl">Primeiro parágrafo</p>
+        <p class="pg" data-t="300">Hoje em dia a internet é essencial para trabalho, estudo e lazer, e existem muitas operadoras no mercado, cada uma com planos, preços, tecnologias e promoções diferentes, que mudam toda semana, e por isso muita gente se perde na hora de escolher, compara velocidade, compara preço, pergunta para os vizinhos e para a família, lê avaliações na internet e, no fim, contrata o que estiver mais barato naquele mês.</p>
+        <p class="contador">palavras: <b data-conta data-ate="69" data-de="300" data-ate-t="3300">0</b> de 60</p>
+        <p class="veredito s" data-t="3700">AVISO: 69 palavras no primeiro parágrafo (limite 60).</p>
+      </div>
+      <div class="jl-txt">
+        <p class="num">Checagem 1</p>
+        <h3>Primeiro parágrafo curto</h3>
+        <p class="bom">Até 60 palavras: o tamanho que se lê de uma vez.</p>
+        <p>Um primeiro parágrafo longo esconde a resposta no meio. O conferidor conta as palavras e avisa quando passa de 60.</p>
+        <p class="analogia"><b>Como no dia a dia:</b> o assunto do e-mail. Se não cabe na linha, ninguém lê o resto.</p>
+        <ul class="chips"><li>conta as palavras</li><li>limite de 60</li></ul>
+      </div>
+    </article>
+
+    <article class="jeito-l">
+      <div class="scan doc" data-cena data-total="4400">
+        <div class="ctl"><span class="exemplo" style="margin-left:0">exemplo</span><button type="button" data-btn>Pausar</button></div>
+        <p class="lbl">Primeira frase</p>
+        <p class="pg" data-t="300"><mark class="m" data-t="1500">Neste texto</mark> <mark class="m" data-t="2200">vamos falar</mark> sobre planos de internet.</p>
+        <p class="veredito s" data-t="3000">AVISO: abertura com aquecimento ("neste texto", "vamos falar").</p>
+      </div>
+      <div class="jl-txt">
+        <p class="num">Checagem 2</p>
+        <h3>Sem aquecimento</h3>
+        <p class="bom">A primeira frase já entrega alguma coisa.</p>
+        <p>"Neste texto", "vamos falar", "você já se perguntou", "antes de começar": frases que gastam a melhor posição do texto sem dizer nada. O conferidor procura essas aberturas no começo.</p>
+        <p class="analogia"><b>Como no dia a dia:</b> o vendedor que pigarreia antes de falar o preço. Você já está olhando para a porta.</p>
+        <ul class="chips"><li>"neste texto"</li><li>"vamos falar"</li><li>"você já se perguntou"</li></ul>
+      </div>
+    </article>
+
+    <article class="jeito-l">
+      <div class="scan doc" data-cena data-total="4400">
+        <div class="ctl"><span class="exemplo" style="margin-left:0">exemplo</span><button type="button" data-btn>Pausar</button></div>
+        <p class="lbl">Duas primeiras frases</p>
+        <p class="pg" data-t="300">Para uma casa de 3 pessoas, <mark class="m ok" data-t="1500">contrate</mark> fibra de <mark class="m ok" data-t="2200">300 Mbps</mark>: costuma bastar para trabalho, estudo e vídeo ao mesmo tempo.</p>
+        <p class="veredito k" data-t="3000">OK: tem número e palavra de decisão nas 2 primeiras frases.</p>
+      </div>
+      <div class="jl-txt">
+        <p class="num">Checagem 3</p>
+        <h3>Número ou decisão logo no começo</h3>
+        <p class="bom">A resposta tem cara de resposta: um número ou um "faça", "evite", "contrate".</p>
+        <p>Nas duas primeiras frases, o conferidor procura um número ou uma palavra que diga ao leitor o que fazer. Sem isso, o começo ainda é tema, não resposta.</p>
+        <p class="analogia"><b>Como no dia a dia:</b> perguntar o caminho e ouvir "é logo ali". Você queria "segunda à esquerda".</p>
+        <ul class="chips"><li>um número</li><li>uma palavra de decisão</li></ul>
+      </div>
+    </article>
+
+    <article class="jeito-l">
+      <div class="scan doc" data-cena data-total="4800">
+        <div class="ctl"><span class="exemplo" style="margin-left:0">exemplo</span><button type="button" data-btn>Pausar</button></div>
+        <p class="lbl">Títulos do texto</p>
+        <p class="tit" data-t="300">Introdução</p>
+        <p class="tit" data-t="900">Desenvolvimento</p>
+        <p class="tit" data-t="1500"><mark class="m" data-t="2400">Conclusão</mark></p>
+        <p class="veredito s" data-t="3200">AVISO: tem seção "Conclusão" no fim; ela deveria ter aberto o texto.</p>
+      </div>
+      <div class="jl-txt">
+        <p class="num">Checagem 4</p>
+        <h3>Sem "Conclusão" no fim</h3>
+        <p class="bom">Se a conclusão já abriu o texto, ela não precisa de uma seção no fim.</p>
+        <p>Um título "Conclusão" é o sinal mais claro da ordem da escola. O conferidor procura esse título no texto inteiro.</p>
+        <p class="analogia"><b>Como no dia a dia:</b> o filme que conta o final no trailer de propósito, porque o que importa é como chegou lá.</p>
+        <ul class="chips"><li>título "Conclusão"</li><li>no texto inteiro</li></ul>
+      </div>
+    </article>
+  </div>
+
+  <div class="tabela-wrap">
+  <table class="tabela">
+    <thead><tr><th></th><th>1. Curto</th><th>2. Sem aquecimento</th><th>3. Número ou decisão</th><th>4. Sem "Conclusão"</th></tr></thead>
+    <tbody>
+      <tr><th>Onde olha</th><td>primeiro parágrafo</td><td>começo do texto</td><td>2 primeiras frases</td><td>texto inteiro</td></tr>
+      <tr><th>Dá AVISO quando</th><td>passa de 60 palavras</td><td>abre com "neste texto", "vamos falar"…</td><td>não tem número nem palavra de decisão</td><td>tem um título "Conclusão"</td></tr>
+      <tr><th>O que fazer</th><td>corte até a resposta caber</td><td>apague a frase de abertura</td><td>escreva o que o leitor deve fazer</td><td>suba a conclusão para a 1ª frase</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div></section>
+
+<!-- ========== QUESTÕES IMPORTANTES ========== -->
+<section id="importantes"><div class="wrap">
+  <p class="kicker">Questões importantes</p>
+  <h2>Duas perguntas antes de reescrever tudo</h2>
+
+  <div class="questao">
+  <h3 class="q-tit"><span>1</span>Isso serve para todo texto?</h3>
+  <p class="sub">Não. Serve para o texto que existe para ajudar alguém a decidir ou a fazer. Em história e em notícia difícil, a conclusão logo de cara pode atrapalhar.</p>
+  <div class="duas">
+    <div class="bloco">
+      <h3>Onde funciona</h3>
+      <ul class="lista sim">
+        <li><div><strong>E-mail e relatório</strong><span>a decisão que você precisa, na primeira linha.</span></div></li>
+        <li><div><strong>Post de dica e página de serviço</strong><span>a resposta para a pergunta de quem chegou.</span></div></li>
+        <li><div><strong>Apresentação</strong><span>o primeiro slide é a conclusão.</span></div></li>
+      </ul>
+    </div>
+    <div class="bloco">
+      <h3>Onde pensar duas vezes</h3>
+      <ul class="lista">
+        <li><div><strong>História e crônica</strong><span>o prazer está em chegar ao fim.</span></div></li>
+        <li><div><strong>Notícia difícil</strong><span>às vezes a pessoa precisa de uma frase de preparo antes.</span></div></li>
+      </ul>
+    </div>
+  </div>
+  <p class="analogia"><b>Como no dia a dia:</b> o médico começa pelo diagnóstico e depois explica. Mas, numa notícia grave, ele pede para você sentar primeiro.</p>
+  </div>
+
+  <div class="questao">
+  <h3 class="q-tit"><span>2</span>A IA vai citar mais o meu texto?</h3>
+  <p class="sub">Ninguém garante isso, e o kit não mede. O que dá para dizer: quem lê na internet olha mais o começo, e a resposta de uma IA também abre pela conclusão. O kit põe o seu texto nesse formato; a citação depende de muito mais coisa.</p>
+  <div class="duas">
+    <div class="bloco">
+      <h3>O que o kit garante</h3>
+      <ul class="lista sim">
+        <li><div><strong>A forma do começo</strong><span>as 4 checagens no texto que você colar.</span></div></li>
+        <li><div><strong>Nenhum dado novo</strong><span>o pedido manda a IA não inventar e dizer o que falta.</span></div></li>
+      </ul>
+    </div>
+    <div class="bloco">
+      <h3>O que ele não garante</h3>
+      <ul class="lista">
+        <li><div><strong>Que uma IA vai citar você</strong><span>nem lugar melhor no Google.</span></div></li>
+        <li><div><strong>Que o conteúdo está certo</strong><span>o conferidor olha a forma, não a verdade. Número precisa de fonte.</span></div></li>
+      </ul>
+    </div>
+  </div>
+  <p class="analogia"><b>Como no dia a dia:</b> arrumar a vitrine deixa a loja mais fácil de entender. Não garante que a pessoa entre.</p>
+  </div>
+</div></section>
+
+<!-- ========== ANTES DE INSTALAR ========== -->
+<section id="precisa"><div class="wrap">
+  <p class="kicker">Antes de instalar</p>
+  <h2>O que você precisa ter, e o que o kit não promete</h2>
+  <div class="duas">
+    <div class="bloco">
+      <h3>Você precisa de</h3>
+      <ul class="lista sim">
+        <li><div><strong>Uma IA de conversa.</strong><span>Claude, ChatGPT ou outra. Só o pedido pronto já funciona ali, sem instalar nada.</span></div></li>
+        <li><div><strong>Para o conferidor: o Claude Code ou o Codex e o Python 3.</strong><span>São IAs que rodam programas no seu computador, sempre pedindo licença. Python é a linguagem do conferidor; a IA instala com o seu sim. Testado em Linux, com Python 3.12, em 09/12/2026.</span></div></li>
+        <li><div><strong>Nada mais.</strong><span>Sem conta, sem serviço pago, sem internet na hora de conferir. O kit é grátis.</span></div></li>
+      </ul>
+    </div>
+    <div class="bloco">
+      <h3>O kit não promete</h3>
+      <ul class="lista">
+        <li><div><strong>Conferir se o conteúdo está certo.</strong><span>Ele olha a forma do começo.</span></div></li>
+        <li><div><strong>Que a IA vai citar o seu texto.</strong><span>Isso ninguém mede por você.</span></div></li>
+        <li><div><strong>Conferir texto em inglês ou espanhol.</strong><span>As palavras de aquecimento e de decisão do conferidor são do português. O pedido pronto funciona em qualquer língua.</span></div></li>
+        <li><div><strong>Pegar toda abertura vazia.</strong><span>A lista de aquecimentos é curta. A leitura do primeiro parágrafo continua com você.</span></div></li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<!-- ========== NA PRÁTICA ========== -->
+<section id="comecar"><div class="wrap"><div class="col">
+  <p class="kicker">Na prática</p>
+  <h2>Para começar, cole este pedido na sua IA</h2>
+  <ol class="tres">
+    <li><p>Abra o chat da sua IA: ChatGPT, Claude ou outra, no navegador mesmo.</p></li>
+    <li><p>Copie o pedido abaixo e cole no chat. No lugar de "&lt;cole aqui&gt;", cole o seu texto.</p></li>
+    <li><p>Leia o primeiro parágrafo da resposta: quem parar ali já sabe o que fazer?</p></li>
+  </ol>
+  <div class="pedido">
+    <div class="pedido-barra">
+      <p>O pedido de reescrita. Funciona em qualquer chat de IA, sem instalar nada.</p>
+      <button class="btn" id="copiar" type="button" data-copia="pedidoTxt">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copiar o pedido</span></button>
+    </div>
+<pre id="pedidoTxt">Reescreva o texto abaixo no formato "resposta primeiro".
+
+Regras:
+1. A primeira frase é a conclusão: o que o leitor deve fazer ou saber, com o número ou a decisão principal.
+2. O primeiro parágrafo tem até 60 palavras e nenhum aquecimento ("neste texto", "hoje vamos falar").
+3. Depois da conclusão, explique o raciocínio em blocos curtos, cada um com um título que responde "por quê?" ou "e se?".
+4. Não tem seção "Introdução" nem "Conclusão". A conclusão já abriu o texto.
+5. Não invente dado novo. Se faltar informação para concluir, diga isso na primeira frase.
+6. Entregue o texto reescrito e, no fim, uma linha: "O que mudou: ...".
+7. Responda na mesma língua do texto.
+
+Texto:
+&lt;cole aqui&gt;</pre>
+  </div>
+
+  <h3 style="margin-top:40px">Quer também o conferidor das 4 checagens?</h3>
+  <p class="mut">O conferidor é um programa pequeno que roda no seu computador. Para ele, use o <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> ou o <a href="https://developers.openai.com/codex" target="_blank" rel="noopener">Codex</a>: IAs que trabalham numa pasta do seu computador e sempre pedem licença antes de agir. Abra um deles numa pasta sua e cole este outro pedido. Ele baixa o kit com o seu sim e, a cada texto, reescreve e confere.</p>
+  <div class="pedido">
+    <div class="pedido-barra">
+      <p>O pedido para o Claude Code ou o Codex. Você não precisa entender, só copiar.</p>
+      <button class="btn" id="copiar2" type="button" data-copia="pedidoTxt2">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copiar o pedido</span></button>
+    </div>
+<pre id="pedidoTxt2">Leia o repositório https://github.com/inematds/resposta-primeiro (o README, o PROMPT.md e o confere.py). Me explique em linguagem simples o que é escrever com a resposta primeiro e o que o conferidor olha. Não instale nem mude nada antes do meu sim. Com o meu sim: baixe o kit numa pasta minha, rode os testes e me mostre que passaram. Depois, cada vez que eu colar um texto, reescreva seguindo as regras do PROMPT.md, sem inventar dado, rode o confere.py no texto novo e me mostre lado a lado o primeiro parágrafo antigo e o novo, explicando cada AVISO e o que mudou.</pre>
+  </div>
+  <span class="vh" id="aviso" role="status" aria-live="polite"></span>
+  <div class="cartoes3">
+    <div class="bloco"><h3>Quer ver um exemplo antes?</h3><p class="mut">O <a href="https://github.com/inematds/resposta-primeiro/tree/main/exemplos" target="_blank" rel="noopener">antes e depois</a> mostra o mesmo texto nas duas ordens.</p></div>
+    <div class="bloco"><h3>Onde baixar?</h3><p class="mut">Não há instalador: são um pedido e um programa pequeno. Ficam guardados no GitHub, o site onde o código fica público: <a href="https://github.com/inematds/resposta-primeiro" target="_blank" rel="noopener">github.com/inematds/resposta-primeiro</a>.</p></div>
+    <div class="bloco"><h3>É técnico?</h3><p class="mut">Os comandos, as regras do conferidor e os testes estão no <a href="https://github.com/inematds/resposta-primeiro#instala%C3%A7%C3%A3o-t%C3%A9cnica" target="_blank" rel="noopener">README</a>.</p></div>
+  </div>
+</div></div></section>
+
+<!-- VIDEO: entra o explicavideo do projeto quando publicado (seção #video, D21) -->
+
+<!-- ========== MEDIDO ========== -->
+<section id="prova"><div class="wrap">
+  <p class="kicker">Medido</p>
+  <h2>Conferido nos testes e nas fontes</h2>
+  <div class="numeros">
+    <div class="numero"><b>8 de 8</b><span>testes automáticos do conferidor passando em 09/12/2026: as 4 checagens, texto vazio e os dois exemplos do kit.</span></div>
+    <div class="numero"><b>3 → 0</b><span>avisos no exemplo: o texto na ordem da escola dá 3; o mesmo texto com a resposta primeiro, nenhum.</span></div>
+    <div class="numero"><b>2006</b><span>Jakob Nielsen publicou o estudo de leitura em "F": na tela, as pessoas leem mais o começo e o lado esquerdo.</span></div>
+    <div class="numero"><b>1ª frase</b><span>é onde o Princípio da Pirâmide põe a resposta: primeiro a conclusão, depois as razões. Barbara Minto criou o método quando era consultora da McKinsey.</span></div>
+  </div>
+  <p class="sub" style="font-size:.93rem">Fontes: <a href="https://www.nngroup.com/articles/f-shaped-pattern-reading-web-content-discovered/" target="_blank" rel="noopener">F-Shaped Pattern For Reading Web Content, Nielsen Norman Group (2006)</a> e <a href="https://www.barbaraminto.com/" target="_blank" rel="noopener">Barbara Minto, o Princípio da Pirâmide</a> (em inglês). A ideia do kit veio de um vídeo curto em que o convidado defende reescrever o conteúdo assim. Testes: pasta <a href="https://github.com/inematds/resposta-primeiro/tree/main/tests" target="_blank" rel="noopener">tests</a> do kit.</p>
+</div></section>
+
+<!-- ========== PERGUNTAS ========== -->
+<section id="perguntas"><div class="wrap"><div class="col">
+  <p class="kicker">Perguntas</p>
+  <h2>Perguntas antes de começar</h2>
+  <div class="faq">
+    <details><summary>Preciso programar?</summary><p>Não. No chat, você cola o pedido de reescrita e o seu texto. Se quiser o conferidor, o Claude Code ou o Codex baixam e rodam o programa por você; você só diz sim.</p></details>
+    <details><summary>Custa alguma coisa?</summary><p>O kit é grátis e aberto. O conferidor não usa internet nem serviço pago. A IA trabalha pela assinatura que você já usa.</p></details>
+    <details><summary>A IA não vai mudar o sentido do meu texto?</summary><p>O pedido manda manter o conteúdo e não inventar dado, e no fim ela diz o que mudou. Leia o primeiro parágrafo novo antes de publicar.</p></details>
+    <details><summary>E se o texto já começa pela resposta?</summary><p>Se o conferidor der OK nas 4 checagens, você não precisa mudar nada. Uma abertura que já responde mas não tem número nem palavra de decisão pode levar um AVISO na checagem 3: aí vale a sua leitura do primeiro parágrafo.</p></details>
+    <details><summary>Por que 60 palavras?</summary><p>É um limite do kit para o primeiro parágrafo caber numa leitura rápida, de uma tela de celular. Não é uma regra científica; se o seu público lê mais, peça ao Claude Code ou ao Codex para mudar o limite.</p></details>
+    <details><summary>Serve para slide?</summary><p>Sim. Use o pedido no texto da apresentação: o primeiro slide vira a conclusão, e os outros, o raciocínio.</p></details>
+  </div>
+</div></div></section>
+
+<!-- ========== FECHO ========== -->
+<section class="fecho"><div class="wrap">
+  <h2>Quantas pessoas param de ler antes de chegar à sua conclusão?</h2>
+  <p>O kit Resposta primeiro é grátis no <a href="https://inema.club" target="_blank" rel="noopener">inema.club</a>, direto na internet.</p>
+  <div class="cta"><a class="btn" href="#comecar">Ir para o pedido</a></div>
+  <p class="tresv"><a href="https://github.com/inematds/resposta-primeiro/blob/main/PROMPT.md" target="_blank" rel="noopener">O pedido de reescrita</a><a href="https://github.com/inematds/resposta-primeiro/tree/main/exemplos" target="_blank" rel="noopener">O antes e depois</a><a href="https://github.com/inematds/resposta-primeiro" target="_blank" rel="noopener">O kit no GitHub</a></p>
+</div></section>
+
+</main>
+
+<footer><div class="wrap">
+  <nav aria-label="Rodapé">
+    <span>Resposta primeiro · kit do INEMA</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <a href="https://github.com/inematds/resposta-primeiro" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+  <button class="tema" id="tema" type="button">Tema claro</button>
+</div></footer>
+
+<script>
+/* Textos da interface (traduzir nas versões en/ e es/) */
+var T={temaClaro:'Tema claro',temaEscuro:'Tema escuro',copiado:'Copiado',avisoCopiado:'Pedido copiado.',selecione:'Selecione o texto e copie',pausar:'Pausar',repetir:'Repetir'};
+(function(){
+  var K='resposta-primeiro-theme', b=document.body, t=document.getElementById('tema');
+  function rot(){ t.textContent = b.classList.contains('light') ? T.temaEscuro : T.temaClaro; }
+  try{ if(localStorage.getItem(K)==='light') b.classList.add('light'); }catch(e){}
+  rot();
+  t.addEventListener('click',function(){
+    var l=b.classList.toggle('light'); rot();
+    try{ localStorage.setItem(K, l?'light':'dark'); }catch(e){}
+  });
+
+  var av=document.getElementById('aviso');
+  [].forEach.call(document.querySelectorAll('[data-copia]'),function(bt){
+    var lb=bt.querySelector('span'), tx=document.getElementById(bt.getAttribute('data-copia')), orig=lb.textContent, timer;
+    function ok(){ lb.textContent=T.copiado; av.textContent=T.avisoCopiado; clearTimeout(timer);
+      timer=setTimeout(function(){ lb.textContent=orig; av.textContent=''; },2500); }
+    function falhou(){ lb.textContent=T.selecione; var r=document.createRange(); r.selectNodeContents(tx);
+      var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+    function direto(){
+      var a=document.createElement('textarea'); a.value=tx.textContent; a.setAttribute('readonly','');
+      a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select();
+      var feito=false; try{ feito=document.execCommand('copy'); }catch(e){}
+      document.body.removeChild(a); return feito;
+    }
+    bt.addEventListener('click',function(){
+      if(direto()){ ok(); return; }
+      var resolvido=false;
+      function fim(f){ return function(){ if(!resolvido){ resolvido=true; f(); } }; }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        try{ navigator.clipboard.writeText(tx.textContent).then(fim(ok), fim(falhou)); }catch(e){ fim(falhou)(); }
+        setTimeout(fim(falhou),1500);
+      }else{ falhou(); }
+    });
+  });
+})();
+</script>
+<script>
+/* Conferidor animado: um único loop rAF, pausado fora da tela; movimento reduzido = estado final parado.
+   Cada [data-cena] tem filhos com data-t (ms em que ganham a classe "on") e um contador opcional [data-conta]. */
+(function(){
+  var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches, PAUSA=2600;
+  var cenas=[].slice.call(document.querySelectorAll('[data-cena]')).map(function(el){
+    var s={el:el,t:0,vis:false,play:!reduz,total:+el.getAttribute('data-total')+PAUSA,
+      itens:[].slice.call(el.querySelectorAll('[data-t]')),conta:el.querySelector('[data-conta]'),btn:el.querySelector('[data-btn]')};
+    s.btn.onclick=function(){ if(reduz||s.t>=s.total-PAUSA){ s.t=0; s.play=true; } else s.play=!s.play; s.btn.textContent=s.play?T.pausar:T.repetir; kick(); };
+    if(reduz){ s.btn.textContent=T.repetir; desenha(s,s.total); } else desenha(s,0);
+    return s;
+  });
+  function desenha(s,t){
+    s.itens.forEach(function(i){ i.classList.toggle('on', t>=+i.getAttribute('data-t')); });
+    if(s.conta){ var a=+s.conta.getAttribute('data-ate'), d=+s.conta.getAttribute('data-de'), f=+s.conta.getAttribute('data-ate-t');
+      s.conta.textContent=Math.max(0,Math.min(a,Math.round(a*(t-d)/(f-d)))); s.conta.parentNode.classList.toggle('passou', t>=f); }
+  }
+  var io='IntersectionObserver' in window ? new IntersectionObserver(function(es){ es.forEach(function(e){
+    cenas.forEach(function(s){ if(s.el===e.target) s.vis=e.isIntersecting; }); }); kick(); },{threshold:.2}) : null;
+  cenas.forEach(function(s){ if(io) io.observe(s.el); else s.vis=true; });
+  var rodando=false, ant=0;
+  function kick(){ if(!rodando && cenas.some(function(s){return s.vis&&s.play;})){ rodando=true; ant=performance.now(); requestAnimationFrame(passo); } }
+  function passo(agora){
+    var dt=agora-ant; ant=agora; var algum=false;
+    cenas.forEach(function(s){ if(!s.vis||!s.play) return; algum=true; s.t+=dt;
+      if(s.t>=s.total){ s.t=s.total-PAUSA; s.play=false; s.btn.textContent=T.repetir; }
+      desenha(s,s.t); });
+    if(algum) requestAnimationFrame(passo); else rodando=false;
+  }
+  kick();
+})();
+</script>
+</body>
+</html>
