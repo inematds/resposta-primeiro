@@ -32,6 +32,20 @@ If you only want the rewrite prompt, paste it into your AI chat with your text. 
 - The list of filler phrases is short. Read the first paragraph yourself, too.
 - Stories, personal essays, and sensitive news stories may work better with the conclusion later in the text.
 
+## What’s in the kit
+
+This kit helps you open your writing with the conclusion, so readers who only read the beginning already know what to do. Here’s what you get:
+
+**The main pieces**
+
+- **[Ready-made rewrite prompt (in Portuguese)](PROMPT.md)**: tells your AI to rewrite the text with the conclusion in the first sentence, without making up facts, and to say what changed.
+- **[Checker for the start of the text](confere.py)**: runs 4 format checks on text in Portuguese and prints OK or AVISO for each one, without an internet connection.
+
+**What else is included**
+
+- **[Before-and-after example](exemplos/)**: shows the same text about internet plans in the order you learned at school and with the answer first.
+- **[Checker tests](tests/test_confere.py)**: check, in 8 cases, that the program prints OK and AVISO at the right times, including on the two example texts.
+
 ---
 
 ## Technical installation

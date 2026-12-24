@@ -34,6 +34,20 @@ Quer só o pedido de reescrita, sem instalar nada? Ele está no [PROMPT.md](PROM
 - A lista de aberturas vazias é curta. A leitura do primeiro parágrafo continua com você.
 - Em história, crônica ou notícia difícil, a conclusão no começo pode não ser a melhor escolha.
 
+## O que vem no kit
+
+Este kit serve para você abrir seus textos com a conclusão, para que quem lê só o começo já saiba o que fazer. Para isso, você recebe:
+
+**As peças principais**
+
+- **[Pedido pronto de reescrita](PROMPT.md)**: orienta a sua IA a reescrever o texto com a conclusão na primeira frase, sem inventar dado, e a dizer o que mudou.
+- **[Conferidor do começo do texto](confere.py)**: faz 4 checagens de forma em texto em português e mostra OK ou AVISO em cada uma, sem internet.
+
+**O que vem junto**
+
+- **[Exemplo de antes e depois](exemplos/)**: mostra o mesmo texto sobre plano de internet na ordem da escola e com a resposta primeiro.
+- **[Testes do conferidor](tests/test_confere.py)**: confere, em 8 casos, se o programa dá OK e AVISO na hora certa, inclusive nos dois textos de exemplo.
+
 ---
 
 ## Instalação técnica

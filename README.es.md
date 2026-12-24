@@ -32,6 +32,20 @@ Lee el repositorio https://github.com/inematds/resposta-primeiro (el README, PRO
 - La lista de frases introductorias vacías es corta. Revisa tú el primer párrafo.
 - En un cuento, una crónica o una noticia compleja, puede convenir dejar la conclusión para más adelante.
 
+## Qué incluye el kit
+
+Este kit te ayuda a empezar tus textos con la conclusión, para que quien lea solo el principio ya sepa qué hacer. Para eso, recibes lo siguiente:
+
+**Las piezas principales**
+
+- **[Instrucción lista para reescribir (en portugués)](PROMPT.md)**: le indica a tu IA que reescriba el texto con la conclusión en la primera frase, sin inventar datos, y que diga qué cambió.
+- **[Verificador de cómo empieza el texto](confere.py)**: hace 4 comprobaciones de forma sobre textos en portugués y muestra OK o AVISO en cada una, sin internet.
+
+**Qué más incluye**
+
+- **[Ejemplo de antes y después](exemplos/)**: muestra el mismo texto sobre planes de internet con la estructura escolar y con la respuesta primero.
+- **[Pruebas del verificador](tests/test_confere.py)**: comprueban, en 8 casos, si el programa da OK y AVISO cuando corresponde, incluso en los dos textos de ejemplo.
+
 ---
 
 ## Instalación técnica
