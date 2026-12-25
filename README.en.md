@@ -32,6 +32,13 @@ If you only want the rewrite prompt, paste it into your AI chat with your text. 
 - The list of filler phrases is short. Read the first paragraph yourself, too.
 - Stories, personal essays, and sensitive news stories may work better with the conclusion later in the text.
 
+## How much it costs
+
+The guide and the kit are free. All you need is an AI chat, and each rewrite uses part of your plan's limit there. The checker runs on your computer, with no charge per use. AI pricing: check the price on the official website.
+
+- **🧠 AI:** Reads your text and rewrites it with the conclusion in the first sentence. In Claude Code or Codex, it also explains the kit and installs it once you say yes. Uses your plan's limit.
+- **⚙️ Software, no AI:** The checker runs 4 checks on the start of the text, and the tests show whether it works. It only needs Python 3, runs without an internet connection, and doesn't use any AI.
+
 ## What’s in the kit
 
 This kit helps you open your writing with the conclusion, so readers who only read the beginning already know what to do. Here’s what you get:

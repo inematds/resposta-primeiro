@@ -34,6 +34,13 @@ Quer só o pedido de reescrita, sem instalar nada? Ele está no [PROMPT.md](PROM
 - A lista de aberturas vazias é curta. A leitura do primeiro parágrafo continua com você.
 - Em história, crônica ou notícia difícil, a conclusão no começo pode não ser a melhor escolha.
 
+## Quanto custa
+
+O guia e o kit são gratuitos. Você só precisa ter uma IA de conversa, e cada texto reescrito gasta o limite do seu plano nela. O conferidor roda no seu computador, sem cobrança por uso. Preço da IA: confira o preço no site oficial.
+
+- **🧠 IA:** Lê o seu texto e reescreve com a conclusão na primeira frase. No Claude Code ou no Codex, também explica o kit e instala com o seu sim. Gasta o limite do seu plano.
+- **⚙️ Programa, sem IA:** O conferidor faz 4 checagens no começo do texto, e os testes mostram se ele funciona. Só pede Python 3, roda sem internet e não gasta IA.
+
 ## O que vem no kit
 
 Este kit serve para você abrir seus textos com a conclusão, para que quem lê só o começo já saiba o que fazer. Para isso, você recebe:

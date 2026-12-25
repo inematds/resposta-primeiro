@@ -32,6 +32,13 @@ Lee el repositorio https://github.com/inematds/resposta-primeiro (el README, PRO
 - La lista de frases introductorias vacías es corta. Revisa tú el primer párrafo.
 - En un cuento, una crónica o una noticia compleja, puede convenir dejar la conclusión para más adelante.
 
+## Cuánto cuesta
+
+La guía y el kit son gratuitos. Solo necesitas tener un chat de IA, y cada texto reescrito gasta el límite de tu plan en ella. El verificador funciona en tu equipo, sin cobro por uso. Precio de la IA: consulta el precio en el sitio oficial.
+
+- **🧠 IA:** Lee tu texto y lo reescribe con la conclusión en la primera frase. En Claude Code o en Codex, también explica el kit y lo instala si le dices que sí. Gasta el límite de tu plan.
+- **⚙️ Programa, sin IA:** El verificador hace 4 comprobaciones sobre cómo empieza el texto, y las pruebas muestran si funciona. Solo pide Python 3, funciona sin internet y no gasta IA.
+
 ## Qué incluye el kit
 
 Este kit te ayuda a empezar tus textos con la conclusión, para que quien lea solo el principio ya sepa qué hacer. Para eso, recibes lo siguiente:
